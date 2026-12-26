@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contact form to Telegram</title>
+<style>
+  body{margin:0;font-family:system-ui,sans-serif;background:#F2EDE2;color:#17120A;display:grid;place-items:center;min-height:100vh}
+  form{background:#fff;border:1.5px solid #17120A;border-radius:24px;padding:32px;width:min(420px,90vw);display:grid;gap:14px}
+  h1{margin:0 0 4px;font-size:1.6rem}
+  label{display:grid;gap:6px;font-size:.95rem}
+  input,textarea{font:inherit;padding:12px 14px;border:1px solid #CFC7B6;border-radius:12px}
+  button{font:600 1rem system-ui;padding:14px;border:0;border-radius:999px;background:#FFB400;color:#17120A;cursor:pointer}
+  .hp{position:absolute;left:-9999px}
+  #msg{min-height:1.2em;margin:0}
+</style>
+</head>
+<body>
+<form id="f">
+  <h1>Tell us about your task</h1>
+  <label>Name<input name="name" autocomplete="name"></label>
+  <label>Phone, Telegram or email<input name="contact" required></label>
+  <label>Message<textarea name="message" rows="4"></textarea></label>
+  <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <button>Send</button>
+  <p id="msg" role="status"></p>
+</form>
+<script>
+document.getElementById('f').addEventListener('submit', async e => {
+  e.preventDefault();
+  const msg = document.getElementById('msg');
+  msg.textContent = 'Sending…';
+  try {
+    const r = await fetch('/lead', {method: 'POST', body: new FormData(e.target)});
+    msg.textContent = r.ok ? 'Thanks! We will reply soon.' : 'Could not send. Please try again later.';
+    if (r.ok) e.target.reset();
+  } catch { msg.textContent = 'No connection. Please try again.'; }
+});
+</script>
+</body>
+</html>
